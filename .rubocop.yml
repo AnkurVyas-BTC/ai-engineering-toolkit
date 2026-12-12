@@ -1,0 +1,31 @@
+inherit_from: .rubocop_base.yml
+
+plugins:
+  - rubocop-minitest
+
+AllCops:
+  TargetRubyVersion: 3.3
+  Exclude:
+    - examples/library/**/*
+    - plugins/prove-it/skills/check-push/scripts/check_push.rb # See .rubocop_old_ruby.yml.
+    - vendor/**/*
+
+# Tests compare whole lines of output, which are easier to read unbroken.
+Layout/LineLength:
+  Exclude:
+    - test/**/*
+
+Metrics/BlockLength:
+  Exclude:
+    - test/**/*
+
+Metrics/ClassLength:
+  Exclude:
+    - test/**/*
+
+Metrics/MethodLength:
+  Exclude:
+    - test/**/*
+
+Minitest/MultipleAssertions:
+  Enabled: false

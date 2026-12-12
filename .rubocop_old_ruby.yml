@@ -1,0 +1,4 @@
+inherit_from: .rubocop_base.yml
+
+AllCops:
+  TargetRubyVersion: 2.6
