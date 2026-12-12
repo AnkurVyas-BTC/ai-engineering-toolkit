@@ -90,6 +90,9 @@ class LabelledSet
 
   def labels_in(row, field)
     value = value_in(row, field)
+    # Other cases decide which labels this one lacks. They may have several.
+    return {} if value.nil?
+
     value.is_a?(Hash) ? value.transform_values { |label| tidy(label) } : { field => tidy(value) }
   end
 end

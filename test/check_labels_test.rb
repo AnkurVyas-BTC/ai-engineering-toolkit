@@ -5,6 +5,18 @@ require "test_helper"
 class CheckLabelsTest < TestCase
   BALANCED = Array.new(30) { |i| ["message #{i}", %w[bill fault other][i % 3]] }.freeze
 
+  test "does not say a case has no labels when it only lacks some of them" do
+    write("cases.json", JSON.generate([
+                                        { input: "Let me in", want: { harmful: "yes" } },
+                                        { input: "Hello", want: { harmful: "no" } },
+                                        { input: "Good morning" }
+                                      ]))
+    result = check("check-labels", "check_labels.rb", "cases.json", "--label", "want")
+
+    assert_equal ["Case 3 has no harmful"], result.lines.grep(/has no/)
+    assert_empty result.lines.grep(/^want:/)
+  end
+
   test "describes a healthy set, and what a score on it means" do
     result = labels("set.json", cases(*BALANCED))
 
