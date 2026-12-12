@@ -238,7 +238,7 @@ end
 # Sentences with a number or an absolute word. A script cannot tell whether
 # they are true, so it lists them for someone who can.
 class Claims
-  ADDRESS = %r{(?<=\])\([^)]*\)|(?:https?://|\b(?:src|href)=")[^\s>"]*}
+  ADDRESS = %r{(?<=\])\([^)]*\)|\b(?:src|href)="[^"]*"|https?://[^\s"`]*[^\s"`.,;:!?)]}
   ABSOLUTE = /\b(?:always|never|every|all|none|only|cannot|guarantee[sd]?|fastest|safest|zero)\b/i
 
   def initialize(path)
@@ -265,7 +265,7 @@ class Claims
 
   def sentences(lines)
     number = lines.first.number
-    text = lines.map { |line| line.text.gsub(ADDRESS, "") }.join("\n")
+    text = lines.map { |line| line.text.sub(MarkdownFile::LIST_ITEM, "").gsub(ADDRESS, "") }.join("\n")
     text.split(/(?<=[.!?])(\s+)/).each_slice(2).map do |sentence, gap|
       found = [number, sentence.split.join(" ")]
       number += sentence.count("\n") + gap.to_s.count("\n")

@@ -202,6 +202,17 @@ class CheckReadmeTest < TestCase
     assert_equal 0, check("check-readme", "check_readme.rb").status
   end
 
+  test "does not take the number of a list item for a claim, and removes an address whole" do
+    result = readme(<<~MARKDOWN, "--claims")
+      1. Install it.
+      2. It starts in 2 seconds.
+      10) Run it
+      - Read `https://docs.example.com/v<major>.0.0/` first. Or https://example.com/7. It never stops.
+    MARKDOWN
+
+    assert_equal ["README.md:2  It starts in 2 seconds.", "README.md:4  It never stops."], result.lines
+  end
+
   test "lists a claim in a quote with a line under it" do
     assert_equal ["README.md:1  > It never fails."], readme("> It never fails.\n---\n", "--claims").lines
   end
