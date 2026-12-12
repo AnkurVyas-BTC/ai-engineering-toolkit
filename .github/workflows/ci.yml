@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "3.4", "4.0"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - run: bundle exec rake
+      - run: bin/demo
+
+  # The push check has to work on the Ruby that comes with macOS.
+  old-ruby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: |
+          docker run --rm -v "$PWD:/repo:ro" ruby:2.6 bash -c '
+            git config --global --add safe.directory "*" && cd /repo &&
+            ruby -w plugins/prove-it/skills/check-push/scripts/check_push.rb --history'
+
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --global @anthropic-ai/claude-code@2.1.346
+      - run: claude plugin validate --strict .
+      - run: claude plugin validate --strict plugins/prove-it
