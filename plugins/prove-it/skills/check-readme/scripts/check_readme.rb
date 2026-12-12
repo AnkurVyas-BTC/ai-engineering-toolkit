@@ -32,6 +32,7 @@ class MarkdownFile
   def initialize(path)
     @path = path
     @fence = nil
+    @comment = false
     @in_list = false
     @lines = File.readlines(path, chomp: true, encoding: "UTF-8").map(&:scrub).map.with_index(1) do |text, number|
       Line.new(number, text, kind_of(text))
@@ -61,10 +62,18 @@ class MarkdownFile
   end
 
   def kind_of(text)
+    return comment_line(text) if @comment || (@fence.nil? && text.match?(/\A\s*<!--/))
+
     marker = text[FENCE, 1]
     return fence_line(marker, text) if marker && (@fence.nil? || text.strip.start_with?(@fence[:marker]))
 
     @fence ? fenced(text) : plain(text)
+  end
+
+  # Nobody sees these on the page.
+  def comment_line(text)
+    @comment = !text.include?("-->")
+    :comment
   end
 
   def plain(text)
@@ -229,6 +238,7 @@ end
 # Sentences with a number or an absolute word. A script cannot tell whether
 # they are true, so it lists them for someone who can.
 class Claims
+  ADDRESS = %r{(?<=\])\([^)]*\)|(?:https?://|\b(?:src|href)=")[^\s>"]*}
   ABSOLUTE = /\b(?:always|never|every|all|none|only|cannot|guarantee[sd]?|fastest|safest|zero)\b/i
 
   def initialize(path)
@@ -255,7 +265,8 @@ class Claims
 
   def sentences(lines)
     number = lines.first.number
-    lines.map(&:text).join("\n").split(/(?<=[.!?])(\s+)/).each_slice(2).map do |sentence, gap|
+    text = lines.map { |line| line.text.gsub(ADDRESS, "") }.join("\n")
+    text.split(/(?<=[.!?])(\s+)/).each_slice(2).map do |sentence, gap|
       found = [number, sentence.split.join(" ")]
       number += sentence.count("\n") + gap.to_s.count("\n")
       found

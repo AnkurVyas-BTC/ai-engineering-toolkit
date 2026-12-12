@@ -184,6 +184,24 @@ class CheckReadmeTest < TestCase
                   "README.md:4  Needs Ruby 3.3 or newer.", "README.md:12  | Fast | 12 ms |"], result.lines
   end
 
+  test "does not take a number in an address, or anything in a hidden comment, for a claim" do
+    result = readme(<<~MARKDOWN, "--claims")
+      ![Ruby](https://img.example.com/badge-CC342D.svg?size=12) ![Rails](https://img.example.com/7.svg)
+
+      See <https://example.com/v2> or <a href="https://example.com/3">this</a>. It [never fails](https://example.com/4).
+
+      <!--
+      It is 100% safe.
+      [old](gone.md)
+      -->
+      <!-- Version 5 -->
+      It starts in 2 seconds.
+    MARKDOWN
+
+    assert_equal ["README.md:3  It [never fails].", "README.md:10  It starts in 2 seconds."], result.lines
+    assert_equal 0, check("check-readme", "check_readme.rb").status
+  end
+
   test "lists a claim in a quote with a line under it" do
     assert_equal ["README.md:1  > It never fails."], readme("> It never fails.\n---\n", "--claims").lines
   end

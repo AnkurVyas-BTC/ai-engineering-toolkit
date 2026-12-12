@@ -82,7 +82,7 @@ belong to. A skill is advice that an agent may forget. A hook does not wait to b
 - **The push check**: also timed on a made-up repo with 50,000 unpushed commits. It took 19 seconds on my laptop. The hook
   gives up after 20 seconds and asks you.
 - **The plugin files**: they pass `claude plugin validate --strict`, and a test runs the hook with the kind of input that
-  Claude Code sends. I have not yet used the hook in a live session.
+  Claude Code sends. In a live session, the hook also stopped two pushes of a fake key and let a clean push through.
 - **Whether the skills make an agent better**: not measured yet. [`evals`](plugins/prove-it/evals) has six cases that compare
   Claude with and without the plugin. Running them uses your Claude account:
 

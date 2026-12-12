@@ -1,6 +1,6 @@
 {
   "name": "prove-it",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills that make a coding agent show proof: for READMEs, background jobs, database queries, pushes and AI test sets.",
   "author": {
     "name": "Ankur Vyas",
