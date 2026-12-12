@@ -1,0 +1,14 @@
+{
+  "name": "ai-engineering-toolkit",
+  "description": "Tools for checking what an AI coding agent says it did.",
+  "owner": {
+    "name": "Ankur Vyas"
+  },
+  "plugins": [
+    {
+      "name": "prove-it",
+      "source": "./plugins/prove-it",
+      "description": "Skills that make a coding agent show proof: for READMEs, background jobs, database queries, pushes and AI test sets."
+    }
+  ]
+}
