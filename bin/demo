@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs every check on the example app in examples/library, which has problems
+# planted in it. Uses no AI model, no network and no gems.
+
+require_relative "../lib/examples"
+
+results = Examples.all.map { |example| Examples.run(example) }
+
+results.each do |result|
+  puts result.skill, "  #{result.finds}", "  $ #{result.command}"
+  puts(result.output.lines.map { |line| "    #{line}" })
+  puts "  Found #{result.found.size} of #{result.planted.size} planted problems. " \
+       "False alarms: #{result.false_alarms.size}.", ""
+end
+
+missed = results.sum { |result| (result.planted - result.found).size }
+extra = results.sum { |result| result.false_alarms.size }
+planted = results.sum { |result| result.planted.size }
+puts "In total: #{planted - missed} of #{planted} found, #{extra} false alarms."
+exit(missed.zero? && extra.zero? ? 0 : 1)

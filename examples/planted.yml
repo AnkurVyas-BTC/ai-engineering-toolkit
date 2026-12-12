@@ -1,0 +1,78 @@
+# What each check should say about the example app, and what it should not.
+#
+# planted: lines that report a problem put there on purpose
+# also:    other lines the check prints, such as totals
+# fine:    things that look wrong and are not. They must not be reported
+#
+# Any other line counts as a false alarm.
+
+- skill: check-readme
+  finds: Links, files, headings and commands that do not exist
+  command: check_readme.rb README.md
+  planted:
+    - README.md:3  docs/setup.md does not exist
+    - "README.md:3  README.md has no heading #limits"
+    - README.md:6  bin/import is not executable
+    - README.md:7  bin/serve does not exist
+    - README.md:14  app/jobs/reminder_job.rb does not exist
+  fine:
+    - config/initializers/mail.rb # A file in the reader's app
+    - how-loans-work
+    - loan.rb
+
+- skill: check-jobs
+  finds: Jobs that start before the data is saved, or hide their own errors
+  command: find_risky_jobs.rb app
+  planted:
+    - app/jobs/overdue_job.rb:8  perform hides this error, so the queue will never retry it
+    - app/models/loan.rb:4  after_create queues a job before the commit. Use after_commit
+    - app/models/loan.rb:12  deliver_later runs before the transaction commits. ApplicationJob's setting does not cover mail
+  fine:
+    - loan.rb:5 # after_commit runs at the right time
+    - loan.rb:11 # ApplicationJob's setting covers this one
+    - overdue_job.rb:6 # Rescues one error it can handle
+
+- skill: check-queries
+  finds: The same query run again and again in one request
+  command: find_repeated_queries.rb log/development.log
+  planted:
+    - '  12 times  SELECT "members".* FROM "members" WHERE "members"."id" = ? LIMIT ?'
+    - '  12 times  SELECT "copies".* FROM "copies" WHERE "copies"."id" = ? LIMIT ?'
+    - '  12 times  SELECT "books".* FROM "books" WHERE "books"."id" = ? LIMIT ?'
+  also:
+    - GET /overdue ran 37 queries
+    - "            app/controllers/overdue_controller.rb:4"
+  fine:
+    - GET /books # Two queries, whatever the page size
+
+- skill: check-labels
+  finds: Test sets for AI features that would give a misleading score
+  command: check_labels.rb evals/questions.json
+  planted:
+    - Case 18 has no label
+    - Cases 3 and 12 have the same input but different labels
+    - 65% of cases have the label "other". A program that never reads the input scores that much
+    - Only 2 cases have the label "fault". Too few to learn anything from
+    - Only 1 case has the label "Fault". Too few to learn anything from
+    - '"fault" and "Fault" look like the same label'
+  also:
+    - 20 cases. Each one is worth 5.0 points.
+    - 'label: other 13, billing 3, fault 2, Fault 1. Always answering "other" would score 65%.'
+    - A score of 90% on this many cases could really be anything from 70% to 97%.
+  fine:
+    - billing" # Three cases is few, but enough to keep
+
+- skill: check-push
+  finds: Keys anywhere in the unpushed history, private files, debuggers, the wrong account
+  command: check_push.rb
+  planted:
+    - COMMIT config/app.yml:1  looks like a GitHub token (ghp_…) # A later commit removed it
+    - COMMIT .env  is a private file
+    - Ana <ana@work.example> has not committed to this repo before
+    - loan.rb:1  still has binding.irb
+  also:
+    - 3 commits to push, by Ana <ana@work.example>.
+  fine:
+    - .env.example
+    - notes.md # Mentions binding.irb in a sentence
+    - postgres # A password for a database on your own machine

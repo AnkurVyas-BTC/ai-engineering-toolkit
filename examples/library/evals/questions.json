@@ -1,0 +1,22 @@
+[
+  {"input": "The lift is stuck", "label": "fault"},
+  {"input": "My bill is wrong", "label": "billing"},
+  {"input": "When do you open?", "label": "other"},
+  {"input": "Can I bring my dog?", "label": "other"},
+  {"input": "Is there parking?", "label": "other"},
+  {"input": "Do you have large print books?", "label": "other"},
+  {"input": "How do I join?", "label": "other"},
+  {"input": "I was charged twice", "label": "billing"},
+  {"input": "Can I renew by phone?", "label": "other"},
+  {"input": "Where are the children's books?", "label": "other"},
+  {"input": "The website is down", "label": "fault"},
+  {"input": "when do you open? ", "label": "billing"},
+  {"input": "Do you take donations?", "label": "other"},
+  {"input": "Is the cafe open on Sunday?", "label": "other"},
+  {"input": "The heating is off", "label": "Fault"},
+  {"input": "Can I print here?", "label": "other"},
+  {"input": "How many books can I take?", "label": "other"},
+  {"input": "I lost my card", "label": null},
+  {"input": "Do you lend games?", "label": "other"},
+  {"input": "Is there wifi?", "label": "other"}
+]
